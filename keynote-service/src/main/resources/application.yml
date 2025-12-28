@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: KEYNOTE-SERVICE
+  config:
+    import: "configserver:http://localhost:8888" # Récupère la config centrale

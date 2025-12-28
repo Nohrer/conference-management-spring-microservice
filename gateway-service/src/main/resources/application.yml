@@ -1,0 +1,56 @@
+server:
+  port: 8080 # Port public de l'application
+
+spring:
+  application:
+    name: GATEWAY-SERVICE
+
+  # Connexion au Config Server (remplacer par bootstrap.yml si Spring Boot < 3)
+  config:
+    import: "configserver:http://localhost:8888"
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true # Permet de router via Eureka
+          lower-case-service-id: true
+      routes:
+        # Route pour le Keynote Service
+        - id: keynote-service-route
+          uri: lb://KEYNOTE-SERVICE # "lb" = Load Balanced via Eureka
+          predicates:
+            - Path=/api/keynotes/** # Toutes les requêtes /api/keynotes/...
+          filters:
+            # Ajoute un circuit breaker
+            - name: CircuitBreaker
+              args:
+                name: keynoteServiceCircuitBreaker
+                fallbackuri: forward:/fallback/keynote
+
+        # Route pour le Conference Service
+        - id: conference-service-route
+          uri: lb://CONFERENCE-SERVICE
+          predicates:
+            - Path=/api/conferences/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: conferenceServiceCircuitBreaker
+                fallbackuri: forward:/fallback/conference
+
+  # Configuration de sécurité (Keycloak)
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # URL de votre realm Keycloak
+          issuer-uri: http://localhost:9090/realms/votre-realm
+
+# Configuration du client Eureka
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true

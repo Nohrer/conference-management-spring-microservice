@@ -1,0 +1,26 @@
+server:
+  port: 8081 # Port du service
+
+# Configuration de la base de données
+spring:
+  datasource:
+    url: jdbc:h2:mem:keynote_db
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+# Enregistrement auprès d'Eureka
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+# Configuration OpenAPI (Swagger)
+springdoc:
+  paths-to-match:
+    - /api/keynotes/**
+  swagger-ui:
+    path: /swagger-ui.html

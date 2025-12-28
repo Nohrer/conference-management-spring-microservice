@@ -1,0 +1,13 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: CONFIG-SERVICE
+  cloud:
+    config:
+      server:
+        git:
+          # Mettez l'URL de VOTRE dépôt Git
+          uri: ~/IdeaProjects/conference-management/conference-management-config
+          clone-on-start: true
